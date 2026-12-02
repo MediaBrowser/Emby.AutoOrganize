@@ -1,4 +1,4 @@
-﻿define(['mainTabsManager', 'emby-input', 'emby-select', 'emby-checkbox', 'emby-button', 'emby-collapse'], function (mainTabsManager) {
+﻿define(['mainTabsManager', 'textEncoding', 'responseHelper', 'emby-input', 'emby-select', 'emby-checkbox', 'emby-button', 'emby-collapse'], function (mainTabsManager, textEncoding, responseHelper) {
     'use strict';
     function getMovieFileName(value) {
         var movieName = "Movie Name";
@@ -74,31 +74,17 @@
             movieOptions.DefaultMovieLibraryPath = view.querySelector('#selectMovieFolder').value;
 
             movieOptions.MovieFolder = view.querySelector('#chkSubMovieFolders').checked;
-            movieOptions.MovieFolderPattern =  view.querySelector('#txtMovieFolderPattern').value;
+            movieOptions.MovieFolderPattern = view.querySelector('#txtMovieFolderPattern').value;
 
             var watchLocation = view.querySelector('#txtWatchMovieFolder').value;
             movieOptions.WatchLocations = watchLocation ? [watchLocation] : [];
 
             movieOptions.CopyOriginalFile = view.querySelector('#copyOrMoveMovieFile').value;
 
-            ApiClient.updateNamedConfiguration('autoorganize', config).then(Dashboard.processServerConfigurationUpdateResult, Dashboard.processErrorResponse);
+            ApiClient.updateNamedConfiguration('autoorganize', config).then(responseHelper.handleConfigurationSavedResponse, responseHelper.handleErrorResponse);
         });
 
         return false;
-    }
-
-
-
-    function onApiFailure(e) {
-
-        loading.hide();
-
-        require(['alert'], function (alert) {
-            alert({
-                title: 'Error',
-                text: 'Error: ' + e.headers.get("X-Application-Error-Code")
-            });
-        });
     }
 
     function getTabs() {
@@ -128,7 +114,7 @@
             var value = view.querySelector('#txtMoviePattern').value;
             value = getMovieFileName(value);
 
-            var replacementHtmlResult = 'Result: ' + value;
+            var replacementHtmlResult = 'Result: ' + textEncoding.htmlEncode(value || '');
 
             view.querySelector('.moviePatternDescription').innerHTML = replacementHtmlResult;
         }
@@ -138,7 +124,7 @@
             var value = view.querySelector('#txtMovieFolderPattern').value;
             value = getMovieFolderFileName(value);
 
-            var replacementHtmlResult = 'Result: ' + value;
+            var replacementHtmlResult = 'Result: ' + textEncoding.htmlEncode(value || '');
 
             view.querySelector('.movieFolderPatternDescription').innerHTML = replacementHtmlResult;
         }
@@ -214,7 +200,7 @@
                 }
 
                 var mediasFolderHtml = mediasLocations.map(function (s) {
-                    return '<option value="' + s.value + '">' + s.display + '</option>';
+                    return '<option value="' + s.value + '">' + textEncoding.htmlEncode(s.display || '') + '</option>';
                 }).join('');
 
                 if (mediasLocations.length > 1) {
@@ -226,7 +212,7 @@
 
                 view.querySelector('#selectMovieFolder').value = movieOptions.DefaultMovieLibraryPath;
 
-            }, onApiFailure);
+            }, responseHelper.handleErrorResponse);
         }
 
         view.querySelector('#btnSelectWatchMovieFolder').addEventListener('click', selectWatchFolder);

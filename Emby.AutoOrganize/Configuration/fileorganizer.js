@@ -1,4 +1,4 @@
-﻿define(['dialogHelper', 'loading', 'pluginManager', 'emby-checkbox', 'emby-input', 'emby-button', 'emby-select', 'paper-icon-button-light', 'formDialogStyle', 'emby-scroller', 'emby-dialogclosebutton'], function (dialogHelper, loading, pluginManager) {
+﻿define(['dialogHelper', 'loading', 'pluginManager', 'textEncoding', 'responseHelper', 'emby-checkbox', 'emby-input', 'emby-button', 'emby-select', 'paper-icon-button-light', 'formDialogStyle', 'emby-scroller', 'emby-dialogclosebutton'], function (dialogHelper, loading, pluginManager, textEncoding, responseHelper) {
     'use strict';
 
     var chosenType;
@@ -56,18 +56,6 @@
         }));
     }
 
-    function onApiFailure(e) {
-
-        loading.hide();
-
-        require(['alert'], function (alert) {
-            alert({
-                title: 'Error',
-                text: 'Error: ' + e.headers.get("X-Application-Error-Code")
-            });
-        });
-    }
-
     function initBaseForm(context, item) {
 
         context.querySelector('#hfResultId').value = item.Id;
@@ -99,7 +87,7 @@
 
             existingMediasHtml = result.Items.map(function (s) {
 
-                return '<option value="' + s.Id + '">' + s.Name + '</option>';
+                return '<option value="' + s.Id + '">' + textEncoding.htmlEncode(s.Name || '') + '</option>';
 
             }).join('');
 
@@ -131,7 +119,7 @@
                 mediasLocationsCount = mediasLocations.length;
 
                 var mediasFolderHtml = mediasLocations.map(function (s) {
-                    return '<option value="' + s.value + '">' + s.display + '</option>';
+                    return '<option value="' + s.value + '">' + textEncoding.htmlEncode(s.display || '') + '</option>';
                 }).join('');
 
                 if (mediasLocations.length > 1) {
@@ -141,9 +129,9 @@
 
                 context.querySelector('#selectMediaFolder').innerHTML = mediasFolderHtml;
 
-            }, onApiFailure);
+            }, responseHelper.handleErrorResponse);
 
-        }, onApiFailure);
+        }, responseHelper.handleErrorResponse);
     }
 
     function initEpisodeForm(context, item) {
@@ -209,7 +197,7 @@
                 dlg.submitted = true;
                 dialogHelper.close(dlg);
 
-            }, onApiFailure);
+            }, responseHelper.handleErrorResponse);
         } else if (chosenType == 'Movie') {
             var options = {
 
@@ -227,7 +215,7 @@
                 dlg.submitted = true;
                 dialogHelper.close(dlg);
 
-            }, onApiFailure);
+            }, responseHelper.handleErrorResponse);
         }
 
 
@@ -253,7 +241,7 @@
                 if (newItem != null) {
                     currentNewItem = newItem;
                     var mediasHtml = existingMediasHtml;
-                    mediasHtml = mediasHtml + '<option selected value="##NEW##">' + currentNewItem.Name + '</option>';
+                    mediasHtml = mediasHtml + '<option selected value="##NEW##">' + textEncoding.htmlEncode(currentNewItem.Name || '') + '</option>';
                     dlg.querySelector('#selectMedias').innerHTML = mediasHtml;
                     selectedMediasChanged(dlg);
                 }
@@ -345,7 +333,7 @@
                     dlg.innerHTML = html;
 
                     dlg.querySelector('.formDialogHeaderTitle').innerHTML = 'Organize';
-                    dlg.querySelector('.inputFile').innerHTML = item.OriginalFileName;
+                    dlg.querySelector('.inputFile').innerHTML = textEncoding.htmlEncode(item.OriginalFileName || '');
 
                     dialogHelper.open(dlg);
 

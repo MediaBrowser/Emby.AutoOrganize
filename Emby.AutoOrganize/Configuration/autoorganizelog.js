@@ -1,4 +1,4 @@
-﻿define(['ListPage', 'layoutManager', 'itemManager', 'BaseItemController', 'globalize', 'connectionManager', 'datetime', 'pluginManager', 'loading', 'formHelper', 'mainTabsManager', 'taskButton', 'events', 'serverNotifications'], function (ListPage, layoutManager, itemManager, BaseItemController, globalize, connectionManager, datetime, pluginManager, loading, formHelper, mainTabsManager, TaskButton, events, serverNotifications) {
+﻿define(['ListPage', 'layoutManager', 'itemManager', 'BaseItemController', 'globalize', 'connectionManager', 'datetime', 'pluginManager', 'loading', 'formHelper', 'mainTabsManager', 'taskButton', 'events', 'serverNotifications', 'textEncoding'], function (ListPage, layoutManager, itemManager, BaseItemController, globalize, connectionManager, datetime, pluginManager, loading, formHelper, mainTabsManager, TaskButton, events, serverNotifications, textEncoding) {
     'use strict';
 
     function getFileOrganizationResults(apiClient, options) {
@@ -277,7 +277,7 @@
 
             return responses[0]({
 
-                title: item.OriginalFileName,
+                title: textEncoding.htmlEncode(item.OriginalFileName || ''),
                 text: item.StatusMessage
 
             });
@@ -372,7 +372,7 @@
         switch (field) {
 
             case 'ListViewTargetPath':
-                return item.TargetPath ? ('<i class="md-icon autortl" style="font-size:150%;margin-inline-end:.5em;">arrow_forward</i>' + item.TargetPath) : null;
+                return item.TargetPath ? ('<i class="md-icon autortl" style="font-size:150%;margin-inline-end:.5em;">arrow_forward</i>' + textEncoding.htmlEncode(item.TargetPath)) : null;
             case 'StatusDisplay':
                 return getStatusDisplay(item);
             case 'DateOrganized':
@@ -381,7 +381,7 @@
                     return val ? datetime.toLocaleString(new Date(Date.parse(val))) : null;
                 }
             case 'ListViewStatusMessage':
-                return getStatusDisplay(item) + (item.StatusMessage ? (': ' + item.StatusMessage) : '');
+                return getStatusDisplay(item) + (item.StatusMessage ? (': ' + textEncoding.htmlEncode(item.StatusMessage)) : '');
             default:
                 return BaseItemController.prototype.resolveField.apply(this, arguments);
         }

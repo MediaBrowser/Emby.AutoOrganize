@@ -1,4 +1,4 @@
-﻿define(['loading', 'mainTabsManager', 'listViewStyle'], function (loading, mainTabsManager) {
+﻿define(['loading', 'mainTabsManager', 'textEncoding', 'responseHelper', 'listViewStyle'], function (loading, mainTabsManager, textEncoding, responseHelper) {
     'use strict';
 
     function getSmartMatchInfos(apiClient, options) {
@@ -82,7 +82,7 @@
 
             matchStringHtml += '<div class="listItemBody" style="padding: .1em 1em .4em 5.5em; min-height: 1.5em;">';
 
-            matchStringHtml += "<div class='listItemBodyText secondary'>" + m + "</div>";
+            matchStringHtml += "<div class='listItemBodyText secondary'>" + textEncoding.htmlEncode(m || '') + "</div>";
 
             matchStringHtml += '</div>';
 
@@ -135,7 +135,7 @@
             html += '</div>';
 
             html += '<div class="listItemBody">';
-            html += "<h2 class='listItemBodyText'>" + (info.DisplayName || info.ItemName) + "</h2>";
+            html += "<h2 class='listItemBodyText'>" + textEncoding.htmlEncode(info.DisplayName || info.ItemName || '') + "</h2>";
             html += '</div>';
 
             html += '</div>';
@@ -197,7 +197,7 @@
 
                     reloadList(view);
 
-                }, Dashboard.processErrorResponse);
+                }, responseHelper.handleErrorResponse);
             }
         });
 

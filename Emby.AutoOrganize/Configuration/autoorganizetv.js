@@ -1,4 +1,4 @@
-﻿define(['mainTabsManager', 'emby-input', 'emby-select', 'emby-checkbox', 'emby-button', 'emby-collapse'], function (mainTabsManager) {
+﻿define(['mainTabsManager', 'textEncoding', 'responseHelper', 'emby-input', 'emby-select', 'emby-checkbox', 'emby-button', 'emby-collapse'], function (mainTabsManager, textEncoding, responseHelper) {
     'use strict';
 
     function getEpisodeFileName(value, enableMultiEpisode) {
@@ -103,22 +103,10 @@
 
             tvOptions.CopyOriginalFile = view.querySelector('#copyOrMoveFile').value;
 
-            ApiClient.updateNamedConfiguration('autoorganize', config).then(Dashboard.processServerConfigurationUpdateResult, Dashboard.processErrorResponse);
+            ApiClient.updateNamedConfiguration('autoorganize', config).then(responseHelper.handleConfigurationSavedResponse, responseHelper.handleErrorResponse);
         });
 
         return false;
-    }
-
-    function onApiFailure(e) {
-
-        loading.hide();
-
-        require(['alert'], function (alert) {
-            alert({
-                title: 'Error',
-                text: 'Error: ' + e.headers.get("X-Application-Error-Code")
-            });
-        });
     }
 
     function getTabs() {
@@ -148,7 +136,7 @@
             var value = view.querySelector('#txtSeriesPattern').value;
             value = getSeriesDirecoryName(value);
 
-            var replacementHtmlResult = 'Result: ' + value;
+            var replacementHtmlResult = 'Result: ' + textEncoding.htmlEncode(value || '');
 
             view.querySelector('.seriesPatternDescription').innerHTML = replacementHtmlResult;
         }
@@ -158,7 +146,7 @@
             var value = view.querySelector('#txtSeasonFolderPattern').value;
             value = value.replace('%s', '1').replace('%0s', '01').replace('%00s', '001');
 
-            var replacementHtmlResult = 'Result: ' + value;
+            var replacementHtmlResult = 'Result: ' + textEncoding.htmlEncode(value || '');
 
             view.querySelector('.seasonFolderFieldDescription').innerHTML = replacementHtmlResult;
         }
@@ -168,7 +156,7 @@
             var value = view.querySelector('#txtEpisodePattern').value;
             var fileName = getEpisodeFileName(value, false);
 
-            var replacementHtmlResult = 'Result: ' + fileName;
+            var replacementHtmlResult = 'Result: ' + textEncoding.htmlEncode(fileName || '');
 
             view.querySelector('.episodePatternDescription').innerHTML = replacementHtmlResult;
         }
@@ -178,7 +166,7 @@
             var value = view.querySelector('#txtMultiEpisodePattern').value;
             var fileName = getEpisodeFileName(value, true);
 
-            var replacementHtmlResult = 'Result: ' + fileName;
+            var replacementHtmlResult = 'Result: ' + textEncoding.htmlEncode(fileName || '');
 
             view.querySelector('.multiEpisodePatternDescription').innerHTML = replacementHtmlResult;
         }
@@ -240,7 +228,7 @@
                 }
 
                 var mediasFolderHtml = mediasLocations.map(function (s) {
-                    return '<option value="' + s.value + '">' + s.display + '</option>';
+                    return '<option value="' + s.value + '">' + textEncoding.htmlEncode(s.display || '') + '</option>';
                 }).join('');
 
                 if (mediasLocations.length > 1) {
@@ -252,7 +240,7 @@
 
                 view.querySelector('#selectSeriesFolder').value = tvOptions.DefaultSeriesLibraryPath;
 
-            }, onApiFailure);
+            }, responseHelper.handleErrorResponse);
         }
 
         view.querySelector('#txtSeriesPattern').addEventListener('change', updateSeriesPatternHelp);
